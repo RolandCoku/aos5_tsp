@@ -1,7 +1,7 @@
 [project]
 name = "aos5-tsp"
 version = "0.1.0"
-dependencies = []
+dependencies = ["scipy"]
 
 [tool.pyright]
 include = ["src"]
