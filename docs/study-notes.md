@@ -6,6 +6,23 @@ Personal study notes for Part A of the AOS5 coursework.
 
 Start at a city, visit every other city exactly once, then return to the start. The **Traveling Salesman Problem (TSP)** asks for the trip with the smallest total cost. In the symmetric version, travelling from A to B costs the same as travelling from B to A.
 
+### Shortest paths, Hamiltonian cycles, and TSP
+
+The four-city square lets us ask three different questions about the same graph.
+
+| Problem | Question | Answer on the square |
+| --- | --- | --- |
+| Shortest path | What is the cheapest way from A to D? | A → D costs 2. |
+| Hamiltonian cycle | Is there a loop that visits each city exactly once and returns to the start? | Yes. A → B → D → C → A is one such loop. |
+| Traveling Salesman Problem | Which Hamiltonian cycle has the smallest total cost? | A → B → C → D → A costs 8 and reaches the lower bound of four roads costing at least 2 each. |
+
+With nonnegative road costs, Dijkstra solves the ordinary shortest-path problem in polynomial time. In a TSP search, the same city can represent different stages of a trip. For example, A → C costs 3 and A → B → C costs 4. Both end at C, but the second has already visited B. The remaining work is different. [Princeton Algorithms on shortest paths](https://algs4.cs.princeton.edu/44sp/index.php)
+
+**Why TSP is NP-hard.** Start with a graph and ask whether it has a Hamiltonian cycle. Give each existing edge cost 1, then add every missing edge with cost 2. With $n$ cities, any tour uses $n$ edges. The optimum is exactly $n$ if and only if a tour uses only edges from the original graph. So an efficient algorithm for every exact TSP instance would also solve the NP-complete Hamiltonian cycle problem efficiently. The experiment in this project asks how well our two formulations help a solver prove optimality on the instances we actually test. [Hamiltonian cycle reduction](https://opendsa.cs.vt.edu/ODSA/StandaloneModules/20231208145920/html/hamiltonianCycle_to_TSP.html)
+
+### Why the first solve can give separate loops
+
+
 Imagine two groups of three cities. Each road within a group costs 1 and each road between groups costs 9. We give the solver a yes-or-no decision for each road and ask it to pick exactly two roads touching each city. The cheapest choice is to stay within the two groups.
 
 ```text
@@ -48,3 +65,16 @@ HiGHS and SCIP use a strategy called **branch-and-cut**. Here’s a simplified v
 HiGHS is a practical starting choice if we use SciPy. It lets us solve both integer models and the MTZ LP relaxation and record the stopping status, bounds, and gaps with the same solver. SCIP is a reasonable choice too, especially if the course notebook already uses it. The comparison we need is **generated subtour rules versus MTZ's visit-order rules**, using the same solver, instances, hardware, and time budget. Our measurements will show how quickly each formulation finds and certifies tours in that setup. Ranking the solvers would take a different experiment.
 
 **Check my understanding.** If HiGHS proves that the two separate loops cost 6 and are cheapest under the degree rules, what have we learned? The true tour cannot cost less than 6. The figure is a lower bound, and we still need a connected tour and a proof that its cost is best.
+
+## 5. After the core coursework: interactive results page
+
+Build this page once the required solver, experiments, and plots are working. The page should let me pick an instance and step through what the program did at each iteration.
+
+- **Solve.** Show the rules in force, then draw the roads HiGHS selected and display their total cost.
+- **Check.** Colour the connected components found by BFS. Let me select a component to highlight its cities and roads.
+- **Add rules.** Show the subtour elimination constraint added for each component. Highlight the roads it limits.
+- **Solve again or finish.** Keep the cities in the same positions and highlight the roads that changed. Mark the final tour as optimal when it is connected and the solver has proved optimality.
+
+Include play, pause, phase-by-phase stepping, and a way to jump to an iteration. Use the six-city exercise as the first walkthrough. Show the two triangles at cost 6, the two subtour rules, and the final tour at cost 22.
+
+Keep the Python solver independent of the page. An optional progress callback can report each phase, and the experiment script can save those events as JSON for the page to replay.
