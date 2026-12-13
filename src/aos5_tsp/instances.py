@@ -1,5 +1,6 @@
 from itertools import combinations
 from math import hypot
+from random import Random
 
 
 def six_city_instance():
@@ -34,20 +35,42 @@ NINE_CITY_COORDINATES = {
 }
 
 
-def nine_city_instance():
-    coordinates = NINE_CITY_COORDINATES
+def euclidian_roads(coordinates):
+    # Generate each road once and compute its straight-line distance.
 
-    # Use the dictionary keys as city labels and generete one road per pair.
     cities = list(coordinates)
     roads = list(combinations(cities, 2))
-
     costs = []
+
     for start, end in roads:
         x1, y1 = coordinates[start]
         x2, y2 = coordinates[end]
-
-        # Compute the straight-line distance (Euclidian distance) and round each road cost to two decimals
-        distance = hypot(x2 - x1, y2 - y1)
-        costs.append(round(distance, 2))
+        costs.append(hypot(x2 - x1, y2 - y1))
 
     return cities, roads, costs
+
+
+def nine_city_instance():
+    cities, roads, costs = euclidian_roads(NINE_CITY_COORDINATES)
+
+    rounded_costs = [round(cost, 2) for cost in costs]
+
+    return cities, roads, rounded_costs
+
+
+def random_euclidian_instance(size, seed):
+    if size < 3:
+        raise ValueError("A TSP instance needs at leas three cities")
+
+    generator = Random(seed)
+    coordinates = {}
+
+    # Place each city at a random point in a 100 by 100 square.
+    for city in range(1, size + 1):
+        x = generator.uniform(0, 100)
+        y = generator.uniform(0, 100)
+        coordinates[city] = (x, y)
+
+    cities, roads, costs = euclidian_roads(coordinates)
+
+    return cities, roads, costs, coordinates
