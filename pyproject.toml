@@ -1,0 +1,9 @@
+[project]
+name = "aos5-tsp"
+version = "0.1.0"
+dependencies = []
+
+[tool.pyright]
+include = ["src"]
+venvPath = "."
+venv = ".venv"
