@@ -1,23 +1,23 @@
+import json
+from argparse import ArgumentParser
 from collections import deque
-from itertools import combinations
+from pathlib import Path
+from time import perf_counter
 
+from instances import NINE_CITY_COORDINATES, nine_city_instance, six_city_instance
 from scipy.optimize import Bounds, LinearConstraint, milp
 
-cities = ["A", "B", "C", "D", "E", "F"]
+parser = ArgumentParser(description="Solve a TSP example")
+parser.add_argument("instance", choices=["six", "nine"], nargs="?", default="six")
+args = parser.parse_args()
 
-group = {"A": 1, "B": 1, "C": 1, "D": 2, "E": 2, "F": 2}
 
-roads = list(
-    combinations(cities, 2)
-)  # We get each combination once {(A, B), (A, C) ....}
+# Load the cities, roads, and matching costs from the chosen example
 
-costs = []
-
-for start, end in roads:
-    if group[start] == group[end]:
-        costs.append(1)
-    else:
-        costs.append(9)
+if args.instance == "nine":
+    cities, roads, costs = nine_city_instance()
+else:
+    cities, roads, costs = six_city_instance()
 
 print(roads)
 print(costs)
@@ -63,6 +63,9 @@ def find_components(neighbours):
 
 constraints = [LinearConstraint(degree_matrix, lb=2, ub=2)]
 
+iterations = []
+started_at = perf_counter()
+
 while True:
     result = milp(
         c=costs,
@@ -75,18 +78,30 @@ while True:
         print(result.message)
         break
 
+    selected_roads = []
     neighbours = {}
     for city in cities:
         neighbours[city] = []
 
     for road, chosen in zip(roads, result.x):
         if chosen > 0.5:
+            selected_roads.append(road)
             start, end = road
             neighbours[start].append(end)
             neighbours[end].append(start)
 
     components = find_components(neighbours)
 
+    iterations.append(
+        {
+            "iteration": len(iterations) + 1,
+            "cost": float(result.fun),
+            "selected_roads": selected_roads,
+            "components": components,
+            # Each disconnected component gets one SEC. A complete tour gets none.
+            "secs_added": components if len(components) > 1 else [],
+        }
+    )
     print("Cost:", result.fun)
     print(components)
 
@@ -100,3 +115,40 @@ while True:
             row.append(int(start in members and end in members))
 
         constraints.append(LinearConstraint(row, lb=-float("inf"), ub=len(members) - 1))
+
+# Measure the elapsed time for solving, checking components, and adding SECs.
+elapsed_seconds = perf_counter() - started_at
+
+# Count all the SECs redcorded accross the iterations.
+total_secs = sum(len(snapshot["secs_added"]) for snapshot in iterations)
+
+print(f"Iterations: {len(iterations)}")
+print(f"SECs added: {total_secs}")
+print(f"Runtime: {elapsed_seconds:.4f} seconds")
+
+coordinates = []
+
+if args.instance == "nine":
+    # Store each city label with its x and y position for plotting.
+    for city, (x, y) in NINE_CITY_COORDINATES.items():
+        coordinates.append({"city": city, "x": x, "y": y})
+
+results = {
+    "instance": args.instance,
+    "cities": cities,
+    "coordinates": coordinates,
+    "runtime_seconds": elapsed_seconds,
+    "iteration_count": len(iterations),
+    "sec_count": total_secs,
+    "iterations": iterations,
+}
+
+# Create the output folder and give each example its result files
+output_dir = Path("output")
+output_dir.mkdir(exist_ok=True)
+output_path = output_dir / f"{args.instance}-results.json"
+
+# Convert the results to readable JSON and write them to disk.
+output_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+print(f"Results saved to {output_path}")
