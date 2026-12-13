@@ -4,6 +4,8 @@ This Python project compares two ways to solve the symmetric Traveling Salesman 
 
 The project is at the scaffold stage. The implementation plan below starts with a worked example and builds up to the experiments required for Part A.
 
+The [study notes](docs/study-notes.md) walk through a six-city example and explain how HiGHS and SCIP solve mixed-integer models.
+
 ## Project setup
 
 If you are starting from a fresh clone, create the environment in this folder.
