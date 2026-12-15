@@ -61,7 +61,11 @@ def solve_tsp(cities, roads, costs, *, time_limit=None):
             integrality=np.ones(len(roads), dtype=int),
             bounds=Bounds(0, 1),
             constraints=constraints,
-            options={"time_limit": remaining} if remaining is not None else None,
+            options=(
+                {"time_limit": remaining, "mip_rel_gap": 0.0}
+                if remaining is not None
+                else None
+            ),
         )
 
         timed_out = result.status == 1

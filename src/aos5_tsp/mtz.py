@@ -6,6 +6,7 @@ from scipy.sparse import lil_matrix
 
 
 def solve_mtz(cities, roads, costs, *, relax=False, time_limit=600.0):
+    started_at = perf_counter()
     n = len(cities)
     depot = cities[0]
     city_rows = {city: index for index, city in enumerate(cities)}
@@ -63,12 +64,12 @@ def solve_mtz(cities, roads, costs, *, relax=False, time_limit=600.0):
         integrality[:arc_count] = 1
 
     constraints = LinearConstraint(matrix.tocsc(), row_lower, row_upper)
-    started_at = perf_counter()
+    remaining = max(0.0, time_limit - (perf_counter() - started_at))
     result = milp(
         c=objective,
         integrality=integrality,
         bounds=Bounds(lower, upper),
         constraints=constraints,
-        options={"time_limit": time_limit, "mip_rel_gap": 0.0},
+        options={"time_limit": remaining, "mip_rel_gap": 0.0},
     )
     return result, arcs, perf_counter() - started_at
