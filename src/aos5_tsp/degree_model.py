@@ -7,12 +7,16 @@ from instances import (
     nine_city_instance,
     random_euclidian_instance,
     six_city_instance,
+    tsplib_instance,
 )
 from solver import solve_tsp
 
 parser = ArgumentParser(description="Solve a TSP instance.")
 parser.add_argument(
-    "instance", choices=["six", "nine", "random"], nargs="?", default="six"
+    "instance",
+    choices=["six", "nine", "random", "eil51", "berlin52"],
+    nargs="?",
+    default="six",
 )
 parser.add_argument(
     "--size", type=int, default=20, help="Number of cities for a random instance"
@@ -29,6 +33,10 @@ if args.instance == "random":
 elif args.instance == "nine":
     cities, roads, costs = nine_city_instance()
     positions = NINE_CITY_COORDINATES
+elif args.instance in ("eil51", "berlin52"):
+    # Find the data folder relative to this script.
+    data_dir = Path(__file__).resolve().parents[2] / "data"
+    cities, roads, costs, positions = tsplib_instance(data_dir / f"{args.instance}.tsp")
 else:
     cities, roads, costs = six_city_instance()
 

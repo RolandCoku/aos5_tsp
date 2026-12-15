@@ -74,3 +74,41 @@ def random_euclidian_instance(size, seed):
     cities, roads, costs = euclidian_roads(coordinates)
 
     return cities, roads, costs, coordinates
+
+
+def tsplib_instance(path):
+    headers = {}
+    coordinates = {}
+    reading_coordinates = False
+
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line == "EOF":
+            break
+        if line == "NODE_COORD_SECTION":
+            reading_coordinates = True
+            continue
+
+        if reading_coordinates:
+            # Each row contains a city ID and its x and y coordinates.
+            city, x, y = line.split()
+            city_id = int(city)
+            if city_id in coordinates:
+                raise ValueError(f"{path.name}: duplicate city ID {city_id}")
+            coordinates[city_id] = (float(x), float(y))
+        else:
+            key, _, value = line.partition(":")
+            headers[key.strip()] = value.strip()
+
+    if headers.get("TYPE") != "TSP" or headers.get("EDGE_WEIGHT_TYPE") != "EUC_2D":
+        raise ValueError(f"{path.name}: expected a TSP file with EUC_2D weights")
+    if not coordinates or len(coordinates) != int(headers.get("DIMENSION", "0")):
+        raise ValueError(f"{path.name}: coordinate count does not match DIMENSION")
+
+    cities, roads, distances = euclidian_roads(coordinates)
+
+    # Round each road's distance to the nearest integer, with ties rounded up.
+    costs = [int(distance + 0.5) for distance in distances]
+    return cities, roads, costs, coordinates

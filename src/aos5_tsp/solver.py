@@ -1,6 +1,7 @@
 from collections import deque
 from time import perf_counter
 
+import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 
@@ -49,12 +50,14 @@ def solve_tsp(cities, roads, costs):
     while True:
         result = milp(
             c=costs,
-            integrality=[1] * len(roads),
+            integrality=np.ones(len(roads), dtype=int),
             bounds=Bounds(0, 1),
             constraints=constraints,
         )
 
-        if not result.success:
+        solution = result.x
+        cost = result.fun
+        if not result.success or solution is None or cost is None:
             raise RuntimeError(result.message)
 
         selected_roads = []
@@ -62,7 +65,7 @@ def solve_tsp(cities, roads, costs):
         for city in cities:
             neighbours[city] = []
 
-        for road, chosen in zip(roads, result.x):
+        for road, chosen in zip(roads, solution):
             if chosen > 0.5:
                 selected_roads.append(road)
                 start, end = road
@@ -74,7 +77,7 @@ def solve_tsp(cities, roads, costs):
         iterations.append(
             {
                 "iteration": len(iterations) + 1,
-                "cost": float(result.fun),
+                "cost": float(cost),
                 "selected_roads": selected_roads,
                 "components": components,
                 # Each disconnected component gets one SEC. A complete tour gets none.
