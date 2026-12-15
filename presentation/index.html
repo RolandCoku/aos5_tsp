@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solving the traveling salesman problem · AOS5</title>
+  <link rel="stylesheet" href="deck.css">
+  <script defer src="results.js"></script>
+  <script defer src="figures.js"></script>
+  <script defer src="slides.js"></script>
+</head>
+<body>
+  <div id="deck">
+    <header>
+      <a class="brand" href="#1" aria-label="Title slide">
+        <svg viewBox="0 0 38 32" aria-hidden="true">
+          <path d="M5 25 14 5 33 13 24 27Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <g fill="currentColor"><circle cx="5" cy="25" r="4"/><circle cx="14" cy="5" r="4"/>
+            <circle cx="33" cy="13" r="4"/><circle cx="24" cy="27" r="4"/></g>
+        </svg>
+        AOS5 <span>/</span> TSP
+      </a>
+      <nav aria-label="Sections"></nav>
+      <button id="expand" aria-label="Toggle full screen" title="Full screen (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+        </svg>
+      </button>
+    </header>
+    <main></main>
+    <footer>
+      <div id="reference"></div>
+      <div class="controls">
+        <button id="prev" aria-label="Previous slide" title="Previous slide (←)">←</button>
+        <span id="count" aria-live="polite"></span>
+        <button id="next" aria-label="Next slide" title="Next slide (→)">→</button>
+      </div>
+    </footer>
+  </div>
+  <dialog id="detail" aria-labelledby="detailTitle">
+    <button id="close" aria-label="Close tour">×</button>
+    <div id="detailBody"></div>
+  </dialog>
+</body>
+</html>
